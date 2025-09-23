@@ -17,6 +17,14 @@ async function getRuntimes() {
   return runtimes;
 }
 
+function filenameForLanguage(lang) {
+  const lower = (lang || '').toLowerCase();
+  // Some runtimes require specific filenames (e.g., Java class must match filename)
+  if (lower === 'java') return 'Main.java';
+  const ext = extForLanguage(lower);
+  return `main.${ext}`;
+}
+
 function extForLanguage(lang) {
   const m = {
     javascript: 'js', node: 'js', js: 'js',
@@ -59,11 +67,11 @@ router.post('/', async (req, res) => {
     const rt = selectRuntime(all, language);
     if (!rt) return res.status(400).json({ error: `Unsupported language: ${language}` });
 
-    const ext = extForLanguage(rt.language);
+    const filename = filenameForLanguage(rt.language);
     const payload = {
       language: rt.language,
       version: rt.version,
-      files: [{ name: `main.${ext}`, content: code }],
+      files: [{ name: filename, content: code }],
       stdin: typeof stdin === 'string' ? stdin : '',
       args: [],
       compile_timeout: 10000,
