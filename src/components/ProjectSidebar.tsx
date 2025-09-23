@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -30,52 +31,110 @@ import {
   Lock,
   Globe
 } from 'lucide-react';
+import type { FileItem, Project } from '@/types';
+import { addFile, deleteFile, clearProjectFiles } from '@/lib/storage';
 
-interface FileItem {
-  id: string;
-  name: string;
-  type: 'file' | 'folder';
-  language?: string;
-  size?: string;
-  modified?: string;
-  children?: FileItem[];
-}
-
-interface Project {
-  id: string;
-  name: string;
-  description: string;
-  isPublic: boolean;
-  collaborators: number;
-  lastModified: string;
-}
-
-interface ProjectSidebarProps {
+export interface ProjectSidebarProps {
   currentProject: Project;
   files: FileItem[];
   onFileSelect: (file: FileItem) => void;
   selectedFile?: FileItem;
+  onFilesChanged?: () => void;
 }
 
-export default function ProjectSidebar({ 
+const ProjectSidebar: React.FC<ProjectSidebarProps> = ({ 
   currentProject, 
   files, 
   onFileSelect, 
-  selectedFile 
-}: ProjectSidebarProps) {
+  selectedFile,
+  onFilesChanged,
+}) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [isCreateFileOpen, setIsCreateFileOpen] = useState(false);
   const [newFileName, setNewFileName] = useState('');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  // Cross-tab and custom refresh when files update (e.g., dir_snapshot from peers)
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (!e.key) return;
+      if (e.key === 'ccn.projects' || e.key === `ccn.project.${currentProject.id}`) {
+        onFilesChanged?.();
+      }
+    };
+    const onCustom = (e: Event) => {
+      const detail = (e as CustomEvent).detail as { projectId?: string } | undefined;
+      if (detail?.projectId === currentProject.id) {
+        onFilesChanged?.();
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('ccn:files-updated' as any, onCustom as any);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('ccn:files-updated' as any, onCustom as any);
+    };
+  }, [currentProject.id, onFilesChanged]);
 
   const filteredFiles = files.filter(file =>
     file.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const isAllSelected = filteredFiles.length > 0 && filteredFiles.every(f => selectedIds.has(f.id));
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      if (isAllSelected) {
+        filteredFiles.forEach(f => next.delete(f.id));
+      } else {
+        filteredFiles.forEach(f => next.add(f.id));
+      }
+      return next;
+    });
+  };
+
+  const deleteSelected = () => {
+    if (selectedIds.size === 0) return;
+    const ok = window.confirm(`Delete ${selectedIds.size} selected file(s)?`);
+    if (!ok) return;
+    Array.from(selectedIds).forEach(id => deleteFile(currentProject.id, id));
+    setSelectedIds(new Set());
+    onFilesChanged?.();
+  };
+
   const handleCreateFile = () => {
-    // In real implementation, this would create file via Supabase
-    console.log('Creating file:', newFileName);
+    if (!newFileName.trim()) return;
+    const ext = newFileName.split('.').pop() || '';
+    const langMap: Record<string, string> = {
+      js: 'javascript', ts: 'typescript', tsx: 'typescript', py: 'python', java: 'java', cpp: 'cpp', c: 'cpp'
+    };
+    const language = langMap[ext.toLowerCase()] || 'javascript';
+    const starterByLang: Record<string, string> = {
+      javascript: "// New JavaScript file\nconsole.log('Hello, JS');\n",
+      typescript: "// New TypeScript file\nconst msg: string = 'Hello, TS';\nconsole.log(msg);\n",
+      python: "# New Python file\nprint('Hello, Python')\n",
+      cpp: "#include <iostream>\nint main(){ std::cout << \"Hello, C++\\n\"; }\n",
+      java: "class Main { public static void main(String[] a){ System.out.println(\"Hello, Java\"); } }\n",
+    };
+    const starter = starterByLang[language] || '';
+    addFile(currentProject.id, {
+      name: newFileName,
+      type: 'file',
+      language,
+      content: starter,
+    });
     setIsCreateFileOpen(false);
     setNewFileName('');
+    onFilesChanged?.();
   };
 
   const getFileIcon = (file: FileItem) => {
@@ -197,6 +256,40 @@ export default function ProjectSidebar({
             </div>
           </DialogContent>
         </Dialog>
+
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm">
+            <Checkbox
+              checked={isAllSelected}
+              onCheckedChange={toggleSelectAll}
+              aria-label="Select all"
+            />
+            <span className="text-muted-foreground">Select All</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="destructive"
+              size="sm"
+              disabled={selectedIds.size === 0}
+              onClick={deleteSelected}
+            >
+              Delete Selected ({selectedIds.size})
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2">
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => {
+              clearProjectFiles(currentProject.id);
+              onFilesChanged?.();
+            }}
+          >
+            Delete All Files
+          </Button>
+        </div>
       </div>
 
       {/* File Explorer */}
@@ -213,6 +306,12 @@ export default function ProjectSidebar({
               onClick={() => onFileSelect(file)}
             >
               <div className="flex items-center gap-2 flex-1 min-w-0">
+                <Checkbox
+                  checked={selectedIds.has(file.id)}
+                  onCheckedChange={() => toggleSelect(file.id)}
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label={`Select ${file.name}`}
+                />
                 {getFileIcon(file)}
                 <span className="text-sm truncate text-foreground">
                   {file.name}
@@ -220,6 +319,23 @@ export default function ProjectSidebar({
                 {file.language && getLanguageBadge(file.language)}
               </div>
               
+              {/* Quick delete button */}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="opacity-0 group-hover:opacity-100 transition-opacity"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const ok = window.confirm(`Delete file \"${file.name}\"?`);
+                  if (!ok) return;
+                  deleteFile(currentProject.id, file.id);
+                  onFilesChanged?.();
+                }}
+                title="Delete file"
+              >
+                <Trash2 className="w-4 h-4 text-destructive" />
+              </Button>
+
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -236,7 +352,11 @@ export default function ProjectSidebar({
                     <Edit className="w-4 h-4 mr-2" />
                     Rename
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="text-destructive">
+                  <DropdownMenuItem className="text-destructive" onClick={(e) => {
+                    e.stopPropagation();
+                    deleteFile(currentProject.id, file.id);
+                    onFilesChanged?.();
+                  }}>
                     <Trash2 className="w-4 h-4 mr-2" />
                     Delete
                   </DropdownMenuItem>
@@ -249,3 +369,5 @@ export default function ProjectSidebar({
     </div>
   );
 }
+
+export default ProjectSidebar;

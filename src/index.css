@@ -6,59 +6,69 @@
 
 @layer base {
   :root {
-    /* Code Editor Dark Theme */
-    --background: 220 13% 9%;
-    --foreground: 220 9% 88%;
+    /* Light theme (default) */
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
 
-    --card: 220 13% 11%;
-    --card-foreground: 220 9% 88%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
 
-    --popover: 220 13% 11%;
-    --popover-foreground: 220 9% 88%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
 
-    --primary: 197 100% 50%;
-    --primary-foreground: 220 13% 9%;
+    --primary: 224.3 76.3% 48%;
+    --primary-foreground: 210 40% 98%;
 
-    --secondary: 220 13% 15%;
-    --secondary-foreground: 220 9% 88%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
 
-    --muted: 220 13% 15%;
-    --muted-foreground: 220 9% 65%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
 
-    --accent: 268 83% 58%;
-    --accent-foreground: 220 13% 9%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 220 13% 15%;
-    --input: 220 13% 15%;
-    --ring: 197 100% 50%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 224.3 76.3% 48%;
 
     --radius: 0.75rem;
 
-    /* Editor specific colors */
-    --editor-background: 220 13% 9%;
-    --editor-sidebar: 220 13% 11%;
-    --editor-panel: 220 13% 13%;
-    --editor-border: 220 13% 18%;
-    --editor-hover: 220 13% 15%;
-    --editor-active: 220 13% 18%;
-    
-    /* Code syntax colors */
-    --syntax-keyword: 268 83% 58%;
-    --syntax-string: 142 76% 36%;
-    --syntax-number: 221 87% 60%;
-    --syntax-comment: 220 9% 55%;
-    --syntax-function: 197 100% 50%;
-    --syntax-variable: 48 100% 67%;
-    
-    /* User collaboration colors */
-    --user-1: 197 100% 50%;
-    --user-2: 268 83% 58%;
-    --user-3: 142 76% 36%;
-    --user-4: 48 100% 67%;
-    --user-5: 221 87% 60%;
+    /* Editor specific colors (light) */
+    --editor-background: 0 0% 100%;
+    --editor-sidebar: 240 5% 97%;
+    --editor-panel: 0 0% 100%;
+    --editor-border: 240 6% 90%;
+    --editor-hover: 240 6% 96%;
+    --editor-active: 240 6% 92%;
+
+    /* Code syntax colors (light) */
+    --syntax-keyword: 262 75% 55%;
+    --syntax-string: 142 60% 32%;
+    --syntax-number: 221 70% 45%;
+    --syntax-comment: 240 4% 46%;
+    --syntax-function: 224 70.3% 50%;
+    --syntax-variable: 48 95% 50%;
+
+    /* Brand accents (light) */
+    --brand-blue: 221 83% 53%;
+    --brand-purple: 262 83% 58%;
+    --brand-teal: 170 66% 40%;
+    --brand-amber: 38 92% 50%;
+    --brand-rose: 346 77% 49%;
+
+    /* User collaboration colors (diverse, accessible) */
+    --user-1: 221 83% 53%;   /* blue */
+    --user-2: 262 83% 58%;   /* purple */
+    --user-3: 170 66% 40%;   /* teal */
+    --user-4: 25 95% 53%;    /* orange */
+    --user-5: 142 65% 35%;   /* green */
+    --user-6: 346 77% 49%;   /* rose */
+    --user-7: 192 90% 48%;   /* cyan */
+    --user-8: 48 96% 53%;    /* amber */
     
     /* Status colors */
     --success: 142 76% 36%;
@@ -86,33 +96,59 @@
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /* Soft Dark: lighter backgrounds and reduced contrast for comfort */
+    --background: 222 12% 12%;
+    --foreground: 210 25% 96%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 222 12% 13%;
+    --card-foreground: 210 25% 96%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 222 12% 13%;
+    --popover-foreground: 210 25% 96%;
 
     --primary: 210 40% 98%;
     --primary-foreground: 222.2 47.4% 11.2%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 222 10% 18%;
+    --secondary-foreground: 210 30% 96%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 222 10% 18%;
+    --muted-foreground: 215 15% 72%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 222 10% 18%;
+    --accent-foreground: 210 30% 96%;
 
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
+    --border: 222 10% 24%;
+    --input: 222 10% 22%;
     --ring: 212.7 26.8% 83.9%;
+
+    /* Editor specific colors (dark) - softened */
+    --editor-background: 222 12% 10%;
+    --editor-sidebar: 222 12% 12%;
+    --editor-panel: 222 12% 14%;
+    --editor-border: 222 10% 22%;
+    --editor-hover: 222 10% 16%;
+    --editor-active: 222 10% 20%;
+
+    /* Code syntax colors (dark) */
+    --syntax-keyword: 268 80% 70%;
+    --syntax-string: 142 55% 55%;
+    --syntax-number: 221 75% 68%;
+    --syntax-comment: 220 8% 55%;
+    --syntax-function: 197 100% 72%;
+    --syntax-variable: 48 95% 60%;
+
+    /* Brand accents (dark) */
+    --brand-blue: 221 83% 66%;
+    --brand-purple: 262 83% 72%;
+    --brand-teal: 170 66% 52%;
+    --brand-amber: 38 92% 58%;
+    --brand-rose: 346 77% 60%;
+
+    /* Sidebar (dark) */
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
