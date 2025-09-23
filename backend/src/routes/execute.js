@@ -17,6 +17,26 @@ async function getRuntimes() {
   return runtimes;
 }
 
+function extForLanguage(lang) {
+  const m = {
+    javascript: 'js', node: 'js', js: 'js',
+    typescript: 'ts', ts: 'ts',
+    python: 'py', py: 'py',
+    java: 'java',
+    cpp: 'cpp', 'c++': 'cpp',
+    c: 'c',
+    go: 'go',
+    php: 'php',
+    ruby: 'rb',
+    rust: 'rs',
+    kotlin: 'kt',
+    swift: 'swift',
+    csharp: 'cs', 'c#': 'cs',
+    bash: 'sh', shell: 'sh',
+  };
+  return m[lang?.toLowerCase?.()] || 'txt';
+}
+
 function selectRuntime(all, lang) {
   // Try exact, then includes, then alias map
   const aliases = {
@@ -39,10 +59,11 @@ router.post('/', async (req, res) => {
     const rt = selectRuntime(all, language);
     if (!rt) return res.status(400).json({ error: `Unsupported language: ${language}` });
 
+    const ext = extForLanguage(rt.language);
     const payload = {
       language: rt.language,
       version: rt.version,
-      files: [{ name: `main.${rt.language}`, content: code }],
+      files: [{ name: `main.${ext}`, content: code }],
       stdin: typeof stdin === 'string' ? stdin : '',
       args: [],
       compile_timeout: 10000,

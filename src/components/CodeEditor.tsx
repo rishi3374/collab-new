@@ -392,6 +392,38 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ projectId, fileId, fileName, la
           console.log = originalLog;
         }
         setOutput(prev => prev + logs.join('\n'));
+      } else if (language === 'python') {
+        // Prefer in-browser execution for Python using Pyodide; fallback to backend if it fails
+        try {
+          const pyodide = await ensurePyodide();
+          const lines = programInput.split(/\r?\n/);
+          let cursor = 0;
+          const jsInput = () => (cursor < lines.length ? lines[cursor++] : '');
+          // Expose input function to Python
+          pyodide.globals.set('js_input', jsInput);
+          const out: string[] = [];
+          const restoreOut = pyodide.setStdout({ batched: (s: string) => out.push(s) });
+          const restoreErr = pyodide.setStderr({ batched: (s: string) => out.push(s) });
+          try {
+            const prelude = `import builtins\n\n# Replace input() to read from provided JS lines\nbuiltins.input = lambda prompt=None: js_input()`;
+            await pyodide.runPythonAsync(prelude + "\n" + code);
+          } finally {
+            try { restoreOut(); } catch {}
+            try { restoreErr(); } catch {}
+          }
+          setOutput((prev) => prev + out.join(''));
+        } catch (pyErr) {
+          // If Pyodide fails (e.g., blocked by CSP/offline), fallback to backend executor
+          const base = (import.meta as any).env?.VITE_BACKEND_URL || 'http://localhost:4000';
+          const resp = await fetch(`${base}/api/execute`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ language, code, stdin: programInput }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data?.error || 'Execution failed');
+          setOutput((prev) => prev + (data.output || ''));
+        }
       } else {
         // Delegate to backend executor for multi-language support
         const base = (import.meta as any).env?.VITE_BACKEND_URL || 'http://localhost:4000';
