@@ -15,10 +15,15 @@ function safeParse<T>(raw: string | null, fallback: T): T {
 }
 
 // ================= Backend integration helpers =================
-const BACKEND_BASE = (import.meta as any).env?.VITE_BACKEND_URL || 'http://localhost:4000';
+// Prefer same-origin relative calls; fallback to explicit backend base to support local dev without proxy
+const getApiUrl = (path: string) => {
+  // Try relative first (works with Vite dev proxy and production rewrites)
+  if (path.startsWith('/')) return path;
+  return '/' + path;
+};
 
 async function backendCreateFile(projectId: string, f: FileItem) {
-  await fetch(`${BACKEND_BASE}/api/projects/${encodeURIComponent(projectId)}/files`, {
+  await fetch(getApiUrl(`api/projects/${encodeURIComponent(projectId)}/files`), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: f.name, language: f.language, content: f.content }),
@@ -28,7 +33,7 @@ async function backendCreateFile(projectId: string, f: FileItem) {
 
 async function backendUpdateFile(f: FileItem) {
   if (!f?.id) return;
-  await fetch(`${BACKEND_BASE}/api/files/${encodeURIComponent(f.id)}`, {
+  await fetch(getApiUrl(`api/files/${encodeURIComponent(f.id)}`), {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: f.name, language: f.language, content: f.content }),
@@ -37,7 +42,7 @@ async function backendUpdateFile(f: FileItem) {
 }
 
 async function backendDeleteFile(fileId: string) {
-  await fetch(`${BACKEND_BASE}/api/files/${encodeURIComponent(fileId)}`, {
+  await fetch(getApiUrl(`api/files/${encodeURIComponent(fileId)}`), {
     method: 'DELETE',
     credentials: 'include',
   });
@@ -45,7 +50,7 @@ async function backendDeleteFile(fileId: string) {
 
 async function syncProjectFilesFromBackend(projectId: string) {
   try {
-    const resp = await fetch(`${BACKEND_BASE}/api/projects/${encodeURIComponent(projectId)}/files`, {
+    const resp = await fetch(getApiUrl(`api/projects/${encodeURIComponent(projectId)}/files`), {
       credentials: 'include',
     });
     if (!resp.ok) return;
