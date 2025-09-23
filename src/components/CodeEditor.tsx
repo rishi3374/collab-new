@@ -385,9 +385,13 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ projectId, fileId, fileName, la
           const lines = programInput.split(/\r?\n/);
           let cursor = 0;
           const input = () => (cursor < lines.length ? lines[cursor++] : '');
+          // Provide a safe print() to avoid invoking window.print()
+          const safePrint = (...args: unknown[]) => {
+            logs.push(args.map(a => typeof a === 'string' ? a : JSON.stringify(a)).join(' '));
+          };
           // eslint-disable-next-line no-new-func
-          const fn = new Function('input', 'prompt', code);
-          fn(input, input);
+          const fn = new Function('input', 'prompt', 'print', code);
+          fn(input, input, safePrint);
         } finally {
           console.log = originalLog;
         }
