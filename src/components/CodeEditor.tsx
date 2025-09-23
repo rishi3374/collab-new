@@ -54,6 +54,46 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ projectId, fileId, fileName, la
     return `hsl(${h} 90% 60%)`;
   };
 
+  const executeViaBackend = async (payload: { language: string; code: string; stdin: string }) => {
+    // Try same-origin first (works with Vite dev proxy and same-origin deployments)
+    const tryRelative = async () => {
+      try {
+        const resp = await fetch(`/api/execute`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        return { ok: resp.ok, data: await resp.json() } as const;
+      } catch (e) {
+        return { ok: false, data: { error: (e as Error).message } } as const;
+      }
+    };
+
+    // Then try explicit backend base URL
+    const tryExplicit = async () => {
+      const base = (import.meta as any).env?.VITE_BACKEND_URL || 'http://localhost:4000';
+      // Avoid mixed-content on https pages when base is http
+      if (window.location.protocol === 'https:' && base.startsWith('http://')) {
+        return { ok: false, data: { error: `Blocked mixed-content: page is https but backend is ${base}` } } as const;
+      }
+      try {
+        const resp = await fetch(`${base}/api/execute`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        return { ok: resp.ok, data: await resp.json() } as const;
+      } catch (e) {
+        return { ok: false, data: { error: (e as Error).message } } as const;
+      }
+    };
+
+    let res = await tryRelative();
+    if (!res.ok) res = await tryExplicit();
+    if (!res.ok) throw new Error(res.data?.error || 'Execution failed');
+    return res.data;
+  };
+
   useEffect(() => {
     // Reset editor state when switching files
     setCode(defaultValue);
@@ -422,27 +462,13 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ projectId, fileId, fileName, la
           }
           setOutput((prev) => prev + out.join(''));
         } catch (pyErr) {
-          // If Pyodide fails (e.g., blocked by CSP/offline), fallback to backend executor
-          const base = (import.meta as any).env?.VITE_BACKEND_URL || 'http://localhost:4000';
-          const resp = await fetch(`${base}/api/execute`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ language, code, stdin: programInput }),
-          });
-          const data = await resp.json();
-          if (!resp.ok) throw new Error(data?.error || 'Execution failed');
+          // If Pyodide fails (e.g., blocked by CSP/offline), fallback to backend executor (relative first)
+          const data = await executeViaBackend({ language, code, stdin: programInput });
           setOutput((prev) => prev + (data.output || ''));
         }
       } else {
         // Delegate to backend executor for multi-language support
-        const base = (import.meta as any).env?.VITE_BACKEND_URL || 'http://localhost:4000';
-        const resp = await fetch(`${base}/api/execute`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ language, code, stdin: programInput }),
-        });
-        const data = await resp.json();
-        if (!resp.ok) throw new Error(data?.error || 'Execution failed');
+        const data = await executeViaBackend({ language, code, stdin: programInput });
         setOutput(prev => prev + (data.output || ''));
       }
     } catch (err) {
