@@ -402,8 +402,9 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ projectId, fileId, fileName, la
           // Expose input function to Python
           pyodide.globals.set('js_input', jsInput);
           const out: string[] = [];
-          const restoreOut = pyodide.setStdout({ batched: (s: string) => out.push(s) });
-          const restoreErr = pyodide.setStderr({ batched: (s: string) => out.push(s) });
+          // Use raw to preserve exact stdout/stderr including newlines
+          const restoreOut = pyodide.setStdout({ raw: (s: string) => out.push(s) });
+          const restoreErr = pyodide.setStderr({ raw: (s: string) => out.push(s) });
           try {
             const prelude = `import builtins\n\n# Replace input() to read from provided JS lines\nbuiltins.input = lambda prompt=None: js_input()`;
             await pyodide.runPythonAsync(prelude + "\n" + code);
