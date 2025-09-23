@@ -4,8 +4,9 @@ let socket: Socket | null = null;
 
 export function getSocket(token?: string) {
   if (socket) return socket;
-  const url = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
-  socket = io(url, {
+  // Prefer same-origin connection by default. If VITE_BACKEND_URL is provided, use it.
+  const explicit = import.meta.env.VITE_BACKEND_URL as string | undefined;
+  socket = io(explicit, {
     transports: ['websocket'],
     autoConnect: true,
     withCredentials: true,

@@ -15,7 +15,12 @@ import { authMiddleware, socketAuth } from './lib/auth.js';
 import { registerRealtimeHandlers } from './realtime/handlers.js';
 
 const app = express();
-app.use(cors({ origin: process.env.CORS_ORIGIN?.split(',') || '*', credentials: true }));
+// CORS: if a specific allowlist is provided, use it; otherwise reflect the request origin
+const allowlist = process.env.CORS_ORIGIN?.split(',').map(s => s.trim()).filter(Boolean);
+app.use(cors({
+  origin: allowlist && allowlist.length > 0 ? allowlist : true,
+  credentials: true,
+}));
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/health', (_req, res) => res.json({ ok: true }));

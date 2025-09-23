@@ -2,11 +2,11 @@ export type SuggestParams = { language: string; code: string; cursor?: number };
 export type Suggestion = { text: string; range?: { start: number; end: number } };
 
 export class AIAssistService {
-  constructor(private base = (import.meta as any).env?.VITE_BACKEND_URL || 'http://localhost:4000') {}
+  constructor() {}
 
   async suggest(params: SuggestParams): Promise<Suggestion[]> {
     try {
-      const res = await fetch(`${this.base}/api/ai/suggest`, {
+      const res = await fetch(`/api/ai/suggest`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params),
@@ -20,7 +20,7 @@ export class AIAssistService {
 
   async review(language: string, code: string): Promise<{ issues: string[] }> {
     try {
-      const res = await fetch(`${this.base}/api/ai/review`, {
+      const res = await fetch(`/api/ai/review`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ language, code }),
@@ -34,7 +34,7 @@ export class AIAssistService {
 
   async docs(language: string, code: string, selection?: string): Promise<{ docs: string }> {
     try {
-      const res = await fetch(`${this.base}/api/ai/docs`, {
+      const res = await fetch(`/api/ai/docs`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ language, code, selection }),
