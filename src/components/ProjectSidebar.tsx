@@ -115,7 +115,7 @@ const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
     if (!newFileName.trim()) return;
     const ext = newFileName.split('.').pop() || '';
     const langMap: Record<string, string> = {
-      js: 'javascript', ts: 'typescript', tsx: 'typescript', py: 'python', java: 'java', cpp: 'cpp', c: 'cpp'
+      js: 'javascript', ts: 'typescript', tsx: 'typescript', py: 'python', cpp: 'cpp', c: 'cpp'
     };
     const language = langMap[ext.toLowerCase()] || 'javascript';
     const starterByLang: Record<string, string> = {
@@ -123,7 +123,6 @@ const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
       typescript: "// New TypeScript file\nconst msg: string = 'Hello, TS';\nconsole.log(msg);\n",
       python: "# New Python file\nprint('Hello, Python')\n",
       cpp: "#include <iostream>\nint main(){ std::cout << \"Hello, C++\\n\"; }\n",
-      java: "class Main { public static void main(String[] a){ System.out.println(\"Hello, Java\"); } }\n",
     };
     const starter = starterByLang[language] || '';
     addFile(currentProject.id, {
@@ -150,7 +149,6 @@ const ProjectSidebar: React.FC<ProjectSidebarProps> = ({
       typescript: 'bg-blue-500/10 text-blue-400',
       python: 'bg-green-500/10 text-green-400',
       cpp: 'bg-purple-500/10 text-purple-400',
-      java: 'bg-red-500/10 text-red-400',
     };
     
     return (

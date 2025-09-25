@@ -176,7 +176,7 @@ export default function ProjectDashboard({ onProjectSelect }: ProjectDashboardPr
     if (!targetProjectId || !newFileName.trim()) return;
     const ext = newFileName.split('.').pop() || '';
     const langMap: Record<string, string> = {
-      js: 'javascript', ts: 'typescript', tsx: 'typescript', py: 'python', java: 'java', cpp: 'cpp', c: 'cpp', go: 'go', php: 'php', rb: 'ruby', rs: 'rust', md: 'markdown'
+      js: 'javascript', ts: 'typescript', tsx: 'typescript', py: 'python', cpp: 'cpp', c: 'cpp', go: 'go', php: 'php', rb: 'ruby', rs: 'rust', md: 'markdown'
     };
     const language = langMap[ext.toLowerCase()] || 'javascript';
     const starterByLang: Record<string, string> = {
@@ -184,7 +184,6 @@ export default function ProjectDashboard({ onProjectSelect }: ProjectDashboardPr
       typescript: "// New TypeScript file\nconst msg: string = 'Hello, TS';\nconsole.log(msg);\n",
       python: "# New Python file\nprint('Hello, Python')\n",
       cpp: "#include <iostream>\nint main(){ std::cout << \"Hello, C++\\n\"; }\n",
-      java: "class Main { public static void main(String[] a){ System.out.println(\"Hello, Java\"); } }\n",
       go: "package main\nimport \"fmt\"\nfunc main(){ fmt.Println(\"Hello, Go\") }\n",
       php: "<?php echo 'Hello, PHP\\n'; ?>\n",
       ruby: "# New Ruby file\nputs 'Hello, Ruby'\n",
@@ -245,7 +244,6 @@ export default function ProjectDashboard({ onProjectSelect }: ProjectDashboardPr
       typescript: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
       python: 'bg-green-500/10 text-green-400 border-green-500/20',
       cpp: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-      java: 'bg-red-500/10 text-red-400 border-red-500/20',
     };
     return colors[language] || 'bg-gray-500/10 text-gray-400 border-gray-500/20';
   };
@@ -313,7 +311,6 @@ export default function ProjectDashboard({ onProjectSelect }: ProjectDashboardPr
                       <SelectItem value="typescript">TypeScript</SelectItem>
                       <SelectItem value="python">Python</SelectItem>
                       <SelectItem value="cpp">C++</SelectItem>
-                      <SelectItem value="java">Java</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

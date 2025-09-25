@@ -499,37 +499,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({ projectId, fileId, fileName, la
       const action = editorRef.current.getAction('editor.action.formatDocument');
       if (action) await action.run();
     }
-    // Fallback formatter for Java (Monaco has limited support)
-    if (language === 'java') {
-      const src = editorRef.current?.getValue?.() ?? code;
-      const pretty = (() => {
-        // First, normalize by inserting line breaks after ';' and around '{' and '}'
-        const normalized = src
-          .replace(/\{/g, '{\n')
-          .replace(/\}/g, '\n}\n')
-          .replace(/;\s*/g, ';\n')
-          .replace(/\n{2,}/g, '\n');
-        const lines = normalized.split(/\r?\n/);
-        const out: string[] = [];
-        let indent = 0;
-        const indentUnit = '  ';
-        for (let raw of lines) {
-          let line = raw.trim();
-          if (line.length === 0) { out.push(''); continue; }
-          // Reduce indent if line starts with a closing brace
-          if (line.startsWith('}')) indent = Math.max(0, indent - 1);
-          // Apply indent
-          out.push(indentUnit.repeat(indent) + line);
-          // Adjust indent for next lines
-          const opens = (line.match(/\{/g) || []).length;
-          const closes = (line.match(/\}/g) || []).length;
-          indent = Math.max(0, indent + opens - closes);
-        }
-        return out.join('\n');
-      })();
-      setCode(pretty);
-      editorRef.current?.setValue(pretty);
-    }
+    // No additional language-specific formatter branches
   };
 
   return (

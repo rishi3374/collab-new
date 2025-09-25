@@ -283,7 +283,6 @@ export function addSampleFiles(projectId: string): FileItem[] | null {
     { name: 'app.js', type: 'file', language: 'javascript', content: "// JavaScript sample\nconsole.log('Hello, JavaScript');\n" },
     { name: 'main.ts', type: 'file', language: 'typescript', content: "// TypeScript sample\nconst message: string = 'Hello, TypeScript';\nconsole.log(message);\n" },
     { name: 'main.py', type: 'file', language: 'python', content: "# Python sample\nprint('Hello, Python')\n" },
-    { name: 'Main.java', type: 'file', language: 'java', content: "class Main { public static void main(String[] a){ System.out.println(\"Hello, Java\"); } }\n" },
     { name: 'main.cpp', type: 'file', language: 'cpp', content: "#include <iostream>\nint main(){ std::cout << \"Hello, C++\\n\"; }\n" },
     { name: 'main.go', type: 'file', language: 'go', content: "package main\nimport \"fmt\"\nfunc main(){ fmt.Println(\"Hello, Go\") }\n" },
     { name: 'index.php', type: 'file', language: 'php', content: "<?php echo 'Hello, PHP\\n'; ?>\n" },
@@ -333,12 +332,6 @@ export function addRandomFiles(projectId: string, count: number = 5): FileItem[]
       content: [
         "# Py random\nimport random\nprint('Py', random.randint(1,999))\n",
         "a,b=1,2\nprint(a+b)\n",
-      ],
-    },
-    java: {
-      exts: ['java'],
-      content: [
-        "class Main{ public static void main(String[] a){ System.out.println(\"Hi Java\"); } }\n",
       ],
     },
     cpp: {
@@ -429,13 +422,12 @@ export function importProject(json: string): ProjectData | null {
 
 export function seedDemoData(): void {
   if (listProjects().length > 0) return;
-  const langs = ['javascript','typescript','python','cpp','java','go','php','ruby','rust'];
+  const langs = ['javascript','typescript','python','cpp','go','php','ruby','rust'];
   const templates: Record<string, { name: string; content: string }> = {
     javascript: { name: 'app.js', content: "console.log('Hello JS Seed');\n" },
     typescript: { name: 'main.ts', content: "const msg: string = 'Hello TS Seed';\nconsole.log(msg);\n" },
     python: { name: 'main.py', content: "print('Hello Python Seed')\n" },
     cpp: { name: 'main.cpp', content: "#include <iostream>\nint main(){ std::cout<<\"Hello C++ Seed\\n\"; }\n" },
-    java: { name: 'Main.java', content: "class Main{ public static void main(String[] a){ System.out.println(\"Hello Java Seed\"); } }\n" },
     go: { name: 'main.go', content: "package main\nimport \"fmt\"\nfunc main(){ fmt.Println(\"Hello Go Seed\") }\n" },
     php: { name: 'index.php', content: "<?php echo 'Hello PHP Seed\\n'; ?>\n" },
     ruby: { name: 'main.rb', content: "puts 'Hello Ruby Seed'\n" },
